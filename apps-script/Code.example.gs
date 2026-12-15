@@ -223,23 +223,14 @@ function getAsset(category, key, password) {
   return item;
 }
 
-function uploadAsset(category, key, filename, mime, b64, password) {
-  const email = assertTeacherAccess_();
-  if (verifyPassword_(password, email) !== 'admin') throw new Error('관리자 비밀번호가 필요해요.');
-  const folder = DriveApp.getFolderById(DATA_FOLDER_ID);
-  const safeName = category + '_' + String(key).replace(/[^0-9A-Za-z가-힣._-]/g, '_') + '__' + filename;
-  const bytes = Utilities.base64Decode(b64);
-  const blob = Utilities.newBlob(bytes, mime || 'application/octet-stream', safeName);
-  const existing = findFileInRoot_(safeName);
-  if (existing) existing.setTrashed(true);
-  const created = folder.createFile(blob);
-  return { fileId: created.getId(), filename: filename, mime: mime || 'application/octet-stream' };
+// 화면에서 자료를 올리거나 저장하는 기능은 껐다(2026-12-14).
+// 옛 화면에서 저장해 최신 자료를 덮어쓰는 일을 막으려고, 자료는 드라이브 파일을 직접 고쳐 등록한다.
+const UPLOAD_OFF_MSG_ = '화면에서 자료를 올리거나 저장하는 기능은 꺼져 있어요. 자료 등록은 생기부 담당 선생님께 부탁해 주세요.';
+
+function uploadAsset() {
+  throw new Error(UPLOAD_OFF_MSG_);
 }
 
-function saveAppData(dataJson, password) {
-  const email = assertTeacherAccess_();
-  if (verifyPassword_(password, email) !== 'admin') throw new Error('관리자 비밀번호가 필요해요.');
-  JSON.parse(dataJson); // JSON 유효성 검증
-  writeTextFile_('데이터.json', dataJson, 'application/json');
-  return { ok: true, savedAt: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm') };
+function saveAppData() {
+  throw new Error(UPLOAD_OFF_MSG_);
 }
